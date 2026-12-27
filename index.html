@@ -435,6 +435,10 @@ Chủ tài khoản: KLYRO DESIGN STUDIO</textarea>
             review: ['Xin đánh giá', 'Sau khi bàn giao', 'Bạn thấy bộ slide thế nào?',
                 'Cảm ơn bạn đã chọn Klyro. Bạn chỉ cần trả lời email này để góp ý, điều đó giúp Klyro làm tốt hơn.',
                 ['voucher', 'Mã giảm giá (chỉ gửi cho khách đã đồng ý nhận quảng cáo)', '']]
+            ,partner: ['Đề nghị hợp tác', 'Gửi thương hiệu, đối tác', 'Lời đề nghị hợp tác cùng Klyro',
+                'Klyro là dịch vụ thiết kế slide và nội dung trực quan. Chúng tôi mong có cơ hội hợp tác với Quý thương hiệu. Nếu quan tâm, Quý đối tác vui lòng phản hồi email này để hai bên trao đổi thêm.',
+                ['brand', 'Tên thương hiệu / đối tác', ''], ['form', 'Hình thức hợp tác đề xuất', 'Tài trợ chéo, mã ưu đãi chung hoặc cùng làm nội dung'],
+                ['benefit', 'Lợi ích cho đối tác', ''], ['offer', 'Klyro đóng góp', ''], ['replyBy', 'Mong nhận phản hồi trước', '']]
         };
         for (const [key, t] of Object.entries(EXTRA)) {
             t.slice(4).forEach(([f, , v]) => fieldState[key + '_' + f] = v);
@@ -706,6 +710,11 @@ Chủ tài khoản: KLYRO DESIGN STUDIO</textarea>
                 const rows = t.slice(4).filter(([f]) => val(f)).map(([f, label]) =>
                     `<tr><td style="padding:4px 0;font-size:13px;color:#1e3a8a;line-height:${sp.lineHeight};"><strong>${f === 'voucher' ? 'Mã ưu đãi dành cho bạn' : label}:</strong> ${escapeHtml(val(f))}</td></tr>`).join('');
                 config.highlightBoxHtml = rows ? `<table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="background-color:#eff6ff;border-left:3px solid #2563eb;"><tr><td style="padding:${sp.boxPad};"><table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">${rows}</table></td></tr></table>` : '';
+                if (currentTemplate === 'partner') {
+                    const brand = val('brand') || 'Quý thương hiệu';
+                    config.subject = `[Klyro] Đề nghị hợp tác cùng ${brand}`;
+                    config.greeting = `Kính gửi <strong>${escapeHtml(brand)}</strong>,`;
+                }
             }
 
             const extraNoteRowHtml = extraNote ? `
@@ -760,7 +769,7 @@ Chủ tài khoản: KLYRO DESIGN STUDIO</textarea>
                             </tr>
                             <tr>
                                 <td style="padding:0 0 ${sp.boxBottom} 0;">${config.highlightBoxHtml}</td>
-                            </tr>
+                            </tr><!--sum-->
                             <tr>
                                 <td style="padding:0;">
                                     <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" style="border:1px solid #b9c4ea;border-radius:8px;overflow:hidden;border-collapse:separate;">
@@ -785,7 +794,7 @@ Chủ tài khoản: KLYRO DESIGN STUDIO</textarea>
                                         </tr>
                                     </table>
                                 </td>
-                            </tr>
+                            </tr><!--/sum-->
                             ${extraNoteRowHtml}
                             <tr>
                                 <td style="padding:${sp.ctaTop} 0 0 0;">${config.ctaHtml}</td>
@@ -811,9 +820,13 @@ Chủ tài khoản: KLYRO DESIGN STUDIO</textarea>
     </tr>
 </table>`;
 
+            const finalHtml = currentTemplate === 'partner'
+                ? html.replace(/<!--sum-->[\s\S]*?<!--\/sum-->/, '').replace('Ghi chú từ Klyro:', 'Lời nhắn thêm:')
+                : html;
+
             return {
                 subject: config.subject,
-                html: html,
+                html: finalHtml,
                 customerEmail: customerEmail
             };
         }
